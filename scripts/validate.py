@@ -38,6 +38,7 @@ EXPECTED_REFERENCES = {
     "execution-and-recovery.md",
     "quality.md",
     "design-code.md",
+    "apple.md", "direction.md", "craft.md", "upgrade.md",
 }
 
 
@@ -92,12 +93,15 @@ def main():
                     errors.append(f"{document.name}: unresolved skill reference {link}")
 
     core = SKILLS_ROOT / "pen-design-core"
-    core_text = (core / "SKILL.md").read_text(encoding="utf-8")
+    if manifest["version"] not in (core / "SKILL.md").read_text(encoding="utf-8"):
+        errors.append("version missing from core")
     actual_refs = {path.name for path in (core / "references").glob("*.md")}
     if actual_refs != EXPECTED_REFERENCES:
         errors.append(f"pen-design-core: reference set mismatch {sorted(actual_refs)}")
     for reference in EXPECTED_REFERENCES:
-        if f"references/{reference}" not in core_text:
+        if not any(f"]({prefix}{reference})" in doc.read_text(encoding="utf-8")
+                   for doc in [core / "SKILL.md", *sorted((core / "references").glob("*.md"))]
+                   for prefix in ("references/", "")):
             errors.append(f"pen-design-core: missing pointer to {reference}")
 
     review_text = (SKILLS_ROOT / "pen-review" / "SKILL.md").read_text(encoding="utf-8").lower()
@@ -126,12 +130,19 @@ def main():
         REPO_ROOT / "evals" / "migration-example.json",
         REPO_ROOT / "evals" / "test_migrate.py",
         REPO_ROOT / "README.md",
+        core / "assets" / "DESIGN.template.md",
+        REPO_ROOT / "scripts" / "upgrade.py",
+        REPO_ROOT / "scripts" / "releases.json",
+        REPO_ROOT / "UPGRADE.md",
+        REPO_ROOT / "evals" / "test_upgrade.py",
         REPO_ROOT / "scripts" / "install.py",
         REPO_ROOT / "evals" / "forward-test-protocol.md",
     ):
         if not required.is_file():
             errors.append(f"missing repository file: {required.relative_to(REPO_ROOT)}")
 
+    if not any("$" not in c["prompt"] for c in cases):
+        errors.append("missing implicit prompts")
     if errors:
         for error in errors:
             print(f"FAIL {error}")

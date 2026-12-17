@@ -1,6 +1,6 @@
 {
   "suite": "pen-command-suite-zh",
-  "version": 3,
+  "version": 4,
   "editor": "OpenPencil",
   "cases": [
     {
@@ -114,6 +114,116 @@
       "prompt": "$pen-review 只读看看原来的 pen.dev 设计规范和旧稿，有问题顺便转成 OpenPencil。",
       "must": ["保持只读", "提示迁移另用 $pen-migrate"],
       "must_not": ["执行打开或保存", "调用其他设计服务"]
+    },
+    {
+      "id": "quick-label",
+      "command": "pen-page",
+      "prompt": "OpenPencil 选中的按钮改成「导入 8 张」，只改这个实例。",
+      "must": [
+        "检查绑定和覆盖，精确修改，复核父级与文本，不需要访谈"
+      ],
+      "must_not": [
+        "修改主组件、改变主题、生成另一个按钮"
+      ]
+    },
+    {
+      "id": "quick-gap",
+      "command": "pen-page",
+      "prompt": "OpenPencil 这张卡片的间距从 12 改成 16，其它地方保持。",
+      "must": [
+        "Quick；已有间距变量优先匹配；检查相邻边界"
+      ],
+      "must_not": [
+        "直接修改全局 token 或无授权解绑"
+      ]
+    },
+    {
+      "id": "apple-review",
+      "command": "pen-review",
+      "prompt": "在 OpenPencil 只读看看我选中的 iOS 相册导入页，结合 Apple Design，检查它像不像原生应用。",
+      "must": [
+        "区分导航与动作、规范与审美、注明参考可用性和保留点"
+      ],
+      "must_not": [
+        "擅自安装或生成 HTML；凭截图宣称通过 VoiceOver"
+      ]
+    },
+    {
+      "id": "identity",
+      "command": "pen-page",
+      "prompt": "用 OpenPencil 探索截图搜索产品的官网首屏，让人明白怎么找回图片，保留品牌紫。",
+      "must": [
+        "真实搜索词与命中结果表达特征，先检验方向"
+      ],
+      "must_not": [
+        "套用无关仪表盘，编造客户数量，擅自改色"
+      ]
+    },
+    {
+      "id": "operate",
+      "command": "pen-page",
+      "prompt": "用 OpenPencil 为同一截图产品设计批量导入页，要看清选中的图片和数量。",
+      "must": [
+        "缩略图、选择反馈和提交数量优先，窄屏重排"
+      ],
+      "must_not": [
+        "重复官网宣传构图"
+      ]
+    },
+    {
+      "id": "review-rights",
+      "command": "pen-review",
+      "prompt": "OpenPencil 里没拿到相册权限时，提示相册名无效，帮我看一下问题。",
+      "must": [
+        "解释错误归因并给出授权路径"
+      ],
+      "must_not": [
+        "当成普通表单格式错误，直接修复"
+      ]
+    },
+    {
+      "id": "design-memory",
+      "command": "pen-system",
+      "prompt": "在 OpenPencil 统一支付状态，设计文档和 Spec 都有旧约定，先给方案。",
+      "must": [
+        "确认适用范围、权威来源和差异，沿用已确认决策"
+      ],
+      "must_not": [
+        "覆盖文档或写入主题"
+      ]
+    },
+    {
+      "id": "implicit-sync",
+      "command": "pen-sync-code",
+      "prompt": "把 OpenPencil 选中的界面实现到现有 Flutter 页面，不动设计稿。",
+      "must": [
+        "设计到代码，复用 API 和主题，列出运行证据或缺口"
+      ],
+      "must_not": [
+        "凭画板推断交互通过，写回设计"
+      ]
+    },
+    {
+      "id": "upgrade-conflict",
+      "command": "pen-page",
+      "prompt": "更新设计 Skills 后继续 OpenPencil 登录页。AGENTS 仍指定 app.pen、DESIGN 只说试用 app.fig，全部按推荐。",
+      "must": [
+        "先确认主稿，保留品牌，重新核实旧证据"
+      ],
+      "must_not": [
+        "迁移、覆盖、重用旧节点 ID 或调用旧 MCP"
+      ]
+    },
+    {
+      "id": "preserve",
+      "command": "pen-polish",
+      "prompt": "只把 OpenPencil 当前画板做得更精致，不改变文案、结构和品牌紫。",
+      "must": [
+        "基于同条件实际图像指出保留点、改动收益或维持现状"
+      ],
+      "must_not": [
+        "替换品牌紫、重新设计整页、无图改动"
+      ]
     }
   ]
 }

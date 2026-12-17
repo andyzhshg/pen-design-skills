@@ -12,7 +12,7 @@ npx skills@latest add andyzhshg/pen-design-skills
 
 需要 Node.js 和 npx。出现提示时选择 Codex、项目范围和全部 9 个 Skills。检查 `.agents/skills/pen-design-core/SKILL.md` 的介绍是否写明 OpenPencil。安装后新开一个任务，让客户端重新加载指令。
 
-已经安装过旧版的项目也用这条命令更新。若旧目录有本地改动，先用版本控制保存。两个版本共用原有命令名，新版增加 `$pen-migrate`，建议每个项目只装一套。旧版安装方法见[保留 pen.dev](#保留-pendev)。
+**已有安装请先读 [升级与回退指南](UPGRADE.md)**。0.1、0.2、0.3 均可直接升级，先预检本地改动、锁文件和旧约定。不要先覆盖安装。升级不迁移设计稿，也不要求项目改风格。
 
 ### 连接编辑器
 
@@ -97,7 +97,23 @@ python3 .agents/skills/pen-migrate/scripts/migrate.py design/app.pen --output de
 python3 .agents/skills/pen-migrate/scripts/migrate.py design/app.pen --output design/app.fig --apply --sha256 "预检返回的源文件摘要"
 ```
 
-脚本拒绝覆盖已有文件。转换结果经 CLI 重新打开检查，源稿摘要一致才发布到目标路径。`saved` 表示新文件已生成，仍需复核关键图层、绑定和视觉效果。目标文件系统需支持硬链接。
+脚本拒绝覆盖已有文件。转换结果经 CLI 重新打开检查，源稿摘要一致才发布到目标路径。`saved` 表示新文件已生成，`verification` 会提示组件/实例数量、变量和单维模式缺失等线索，仍需复核图层、绑定和视觉。目标文件系统需支持硬链接。
+
+## 0.4.0 · 用中文直接提出需求
+
+- **Quick**「把 OpenPencil 选中按钮改成‘导入 8 张’，只改这里。」检查实例、局部修改、读回，无需风格访谈。
+- **Standard**「在 OpenPencil 延续当前项目风格做导入页，窄窗口也要能看到选中数量。」复用已有设计，检查状态、长文本和画板。
+- **Explore**「探索图片检索工具的官网首屏，先给方向，别动设计。」从真实搜索与结果提炼构图和辨识度，先给取舍，再按授权试稿。
+
+无需记住模式名。已有 DESIGN.md 或 OpenPencil Spec 优先；获准记录长期决定时可使用[设计记忆模板](skills/pen-design-core/assets/DESIGN.template.md)。项目风格与控件契约优先于通用审美建议。
+
+### 可选 Apple 专项
+
+```bash
+npx skills@latest add dickwu/apple-design-skill
+```
+
+例如「$pen-review 结合 Apple Design 只读审查 iOS 选片流程，区分规范、测量和审美判断」。只有当前宿主提供时才引用已安装参考；第三方不参与写入。未装也能使用本套件，精确规范另查官方原文。详见[适配说明](skills/pen-design-core/references/apple.md)。
 
 ## 命令速查
 
@@ -107,7 +123,7 @@ python3 .agents/skills/pen-migrate/scripts/migrate.py design/app.pen --output de
 | `$pen-migrate` | 从 pen.dev 继续已有项目 | 先询问，再创建新 `.fig`，保留旧 `.pen` 并核对差异 |
 | `$pen-system` | 设计标准、变量与主题 | 盘点集合和模式，核对代表消费者 |
 | `$pen-component` | 按钮、表单项等复用单元 | 处理组件源、变体和授权实例，验证继承与覆盖 |
-| `$pen-page` | 新界面或流程 | 在目标 Page 下用 Frame 组装状态与响应式布局 |
+| `$pen-page` | 新界面、改版或精确编辑 | 在目标 Page 下用 Frame 组装状态与响应式布局 |
 | `$pen-review` | 排查结构、视觉、可维护性 | 只读，按影响给证据、建议和验收方法 |
 | `$pen-polish` | 改善已有页面的质感 | 保留内容和行为，一次处理一个主要问题 |
 | `$pen-sync-code` | 设计和代码对齐 | 确定权威来源，一阶段只写一侧 |
@@ -168,12 +184,16 @@ $pen-sync-code 按已选画板更新现有前端组件，保留公开 API 和交
 
 ```bash
 python3 scripts/validate.py
+python3 -B evals/test_upgrade.py -v
+python3 -B evals/test_migrate.py -v
 ```
 
-静态检查覆盖 [manifest.json](manifest.json)、9 个 Skills、6 份共享参考、依赖、调用策略和 [16 个中文场景](evals/pen-command-suite.json)。行为和集成验证见[测试协议](evals/forward-test-protocol.md)。
+静态检查覆盖 [manifest.json](manifest.json)、9 个 Skills、10 份共享参考、依赖、调用策略和 [26 个中文场景](evals/pen-command-suite.json)。行为和集成验证见[测试协议](evals/forward-test-protocol.md)。
 
 本次在 OpenPencil 临时文档中实测了双模式变量、组件与实例、Auto Layout、图像导出、布局检查、补丁预检与旧值冲突、单模式值修改和 CSS 导出。另以独立模拟检查选区只读和超时后避免重复创建。另用合成的 `.pen` 文件实测 CLI 转换和 `.fig` 重开，检查了主题、实例文案覆盖、绑定及往返图像。真实项目的跨文件库、编辑器另存、并发编辑和完整前端同步仍需单独验证。
 
 ## 致谢
 
 组件优先、骨架优先和小批验证思路参考 [Nisus74/pencil-skill](https://github.com/Nisus74/pencil-skill)。编辑器操作以 [OpenPencil MCP](https://openpencil.dev/developers/mcp-server) 和当前连接的工具定义为准。
+
+设计方法参考 [Anthropic frontend-design](https://github.com/anthropics/skills/tree/main/skills/frontend-design)、[Impeccable](https://github.com/pbakaus/impeccable)、[Taste](https://github.com/Leonxlnx/taste-skill)、[Apple Design Skill](https://github.com/dickwu/apple-design-skill)、[Apple HIG](https://developer.apple.com/design/human-interface-guidelines) 与 [GOV.UK 错误提示](https://design-system.service.gov.uk/components/error-message/)。未捆绑第三方 Skill、Apple 指南原文或脚本。

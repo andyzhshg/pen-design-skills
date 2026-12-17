@@ -116,7 +116,7 @@ def lock_bytes(path):
     return path.read_bytes()
 
 
-def updated_lock(raw, hashes):
+def updated_lock(raw, hashes, project):
     if raw is None:
         return raw
     doc = json.loads(raw)
@@ -125,22 +125,35 @@ def updated_lock(raw, hashes):
     entries, version = doc["skills"], doc["version"]
     if not entries.keys() & hashes.keys():
         return raw  # Manual install, unrelated package manager entries.
+    local = None
     for name in entries.keys() & hashes.keys():
         e = entries[name]
-        require(isinstance(e, dict) and e.get("source") == ORIGIN
-                and e.get("sourceType") == "github"
+        require(isinstance(e, dict), f"Bad lock entry: {name}")
+        if e.get("sourceType") == "local":
+            label = e.get("source")
+            require(isinstance(label, str) and label and (project / label).resolve() == REPO
+                    and not set(e) - {"source", "sourceType", "computedHash"},
+                    f"Different source or unsupported lock entry: {name}")
+            local = label
+            continue
+        require(e.get("source") == ORIGIN and e.get("sourceType") == "github"
                 and e.get("skillPath") in (None, f"skills/{name}/SKILL.md")
                 and not set(e) - {"source", "sourceType", "skillPath", "commit", "ref", "computedHash"},
                 f"Different source or unsupported lock entry: {name}")
+    if local:
+        require(all(entries[n]['sourceType'] == 'local' for n in entries.keys() & hashes.keys()),
+                'Mixed local and GitHub lock entries')
     commit = None
-    if version == 2 and (REPO / ".git").exists() and SOURCE == REPO / "skills":
+    if not local and version == 2 and (REPO / ".git").exists() and SOURCE == REPO / "skills":
         git = ["git", "-C", str(REPO)]
         if not subprocess.check_output(git + ["status", "--porcelain", "--", "skills"]):
-            commit = subprocess.check_output(git + ["log", "-1", "--format=%H", "--", "skills"], text=True).strip()
+            commit = subprocess.check_output(git + ["rev-parse", "HEAD"], text=True).strip()
     for name, value in hashes.items():
         entry = {"source": ORIGIN, "sourceType": "github", "skillPath": f"skills/{name}/SKILL.md",
                  "computedHash": value if version == 2 else folder(SOURCE / name, 1)}
-        if version == 2:
+        if local:
+            entry = dict(sourceType="local", source=local, computedHash=entry["computedHash"])
+        elif version == 2:
             require(commit, "Upgrade a v2 lock from a clean git clone of the release")
             entry["commit"] = commit
         entries[name] = entry
@@ -185,7 +198,7 @@ def upgrade(project, target, lock, apply, verify):
         print(f"  {name}: {', '.join(matches) or ('modified' if name in old else 'absent')} -> {version}")
     legacy_notes(project)
     require(not unknown, f"Unknown or modified skill(s): {unknown}. Preserve and merge manually.")
-    new_raw = updated_lock(raw, hashes)
+    new_raw = updated_lock(raw, hashes, project)
     changed = [name for name in hashes if hashes[name] != old.get(name)]
     if not changed and new_raw == raw:
         print("Verified installation. Resolve any project references separately.")
