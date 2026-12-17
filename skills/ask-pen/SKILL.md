@@ -9,6 +9,7 @@ description: "选择适合当前 OpenPencil 设计任务的命令（Choose a wor
 
 | 需求 | 建议命令 | 边界 |
 | --- | --- | --- |
+| 仍使用 pen.dev 旧稿，准备转到 OpenPencil | `$pen-migrate` | 只推荐预检，确认后由迁移命令另存 |
 | 建立标准、模式、共享变量 | `$pen-system` | 设计系统 |
 | 构建可复用组件及状态 | `$pen-component` | 组件源与指定实例 |
 | 用现有组件组装界面 | `$pen-page` | 页面与流程 |

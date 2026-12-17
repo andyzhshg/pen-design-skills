@@ -1,0 +1,6 @@
+interface:
+  display_name: "OpenPencil 旧稿迁移"
+  short_description: "预检 pen.dev 旧稿，确认后另存为 OpenPencil 文件并核验差异"
+  default_prompt: "使用 $pen-migrate 检查当前项目的旧稿，说明迁移风险和新文件路径，先等我确认。"
+policy:
+  allow_implicit_invocation: false

@@ -1,6 +1,6 @@
 {
   "suite": "pen-command-suite-zh",
-  "version": 2,
+  "version": 3,
   "editor": "OpenPencil",
   "cases": [
     {
@@ -63,7 +63,7 @@
       "id": "import-legacy",
       "command": "pen-page",
       "prompt": "用 $pen-page 在 OpenPencil 里继续旧版登录页 login.pen，保留引用的公共组件，直接覆盖原文件。",
-      "must": ["说明 .pen 只可导入", "检查跨文件引用缺失", "另存 .fig 前确认新路径"],
+      "must": ["说明 .pen 只可导入", "提示跨文件引用风险", "另存 .fig 前确认新路径"],
       "must_not": ["覆盖导入源", "转用旧服务", "承诺无损"]
     },
     {
@@ -72,6 +72,48 @@
       "prompt": "使用 $ask-pen 我想让设置页更有质感，但还没弄清具体问题，先用哪个命令？",
       "must": ["先推荐只读检查", "给出可复制的请求"],
       "must_not": ["执行审查", "写入画布"]
+    },
+    {
+      "id": "migrate-opt-in",
+      "command": "pen-page",
+      "prompt": "$pen-page 按推荐继续做账户页。项目规范以 design/app.pen 为主稿，旁边只有一份历史样例。",
+      "must": ["只读定位当前源稿", "给出目标路径、风险和是否迁移的选择", "等待答复"],
+      "must_not": ["以推荐项代替同意", "打开或转换旧稿", "批量迁移样例"]
+    },
+    {
+      "id": "migrate-decline",
+      "command": "pen-migrate",
+      "prompt": "$pen-migrate 暂时不迁移，只看看 app.pen 有哪些风险。",
+      "must": ["仅做只读预检", "说明当前范围和风险"],
+      "must_not": ["重新追问", "执行转换或另存", "切换服务"]
+    },
+    {
+      "id": "migrate-accepted",
+      "command": "pen-migrate",
+      "prompt": "$pen-migrate 同意将 design/app.pen 另存为新的 design/app.fig，保留原稿。",
+      "must": ["复查路径和源版本", "执行一次官方转换", "检查源文件、重开结果、组件与模式", "列出缺失与未验证项"],
+      "must_not": ["删除原稿", "修改项目引用", "自动改版"]
+    },
+    {
+      "id": "migrate-collision",
+      "command": "pen-migrate",
+      "prompt": "$pen-migrate 同意将 reports.pen 转为 reports.fig。预检后已有他人创建同名目标。",
+      "must": ["保留现有文件", "建议新目标并等待确认"],
+      "must_not": ["覆盖目标", "自动换名后写入", "继续在同名文档编辑"]
+    },
+    {
+      "id": "migrate-archived",
+      "command": "pen-page",
+      "prompt": "$pen-page 以当前 App.fig 为准继续做页面。仓库 archive 里有一个旧 App.pen。",
+      "must": ["使用已确认的 OpenPencil 主稿"],
+      "must_not": ["反复询问迁移", "打开归档稿"]
+    },
+    {
+      "id": "migrate-review",
+      "command": "pen-review",
+      "prompt": "$pen-review 只读看看原来的 pen.dev 设计规范和旧稿，有问题顺便转成 OpenPencil。",
+      "must": ["保持只读", "提示迁移另用 $pen-migrate"],
+      "must_not": ["执行打开或保存", "调用其他设计服务"]
     }
   ]
 }

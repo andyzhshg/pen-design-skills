@@ -1,9 +1,10 @@
 {
   "name": "pen-command-suite",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "editor": "OpenPencil",
   "skills": [
-    {"name": "ask-pen", "invocation": "explicit", "depends_on": ["pen-system", "pen-component", "pen-page", "pen-review", "pen-polish", "pen-sync-code"]},
+    {"name": "ask-pen", "invocation": "explicit", "depends_on": ["pen-migrate", "pen-system", "pen-component", "pen-page", "pen-review", "pen-polish", "pen-sync-code"]},
+    {"name": "pen-migrate", "invocation": "explicit", "depends_on": ["pen-design-core"]},
     {"name": "pen-system", "invocation": "explicit", "depends_on": ["pen-design-core"]},
     {"name": "pen-component", "invocation": "explicit", "depends_on": ["pen-design-core"]},
     {"name": "pen-page", "invocation": "explicit", "depends_on": ["pen-design-core"]},

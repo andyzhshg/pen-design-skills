@@ -1,0 +1,71 @@
+{
+  "version": "2.8",
+  "themes": {
+    "Mode": [
+      "Light",
+      "Dark"
+    ]
+  },
+  "variables": {
+    "brand": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#184632",
+          "theme": {
+            "Mode": "Light"
+          }
+        },
+        {
+          "value": "#8CDEBC",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    }
+  },
+  "children": [
+    {
+      "id": "btn",
+      "type": "frame",
+      "name": "Action",
+      "reusable": true,
+      "x": 0,
+      "y": 0,
+      "width": 160,
+      "height": 48,
+      "cornerRadius": 12,
+      "fill": "$brand",
+      "layout": "horizontal",
+      "justifyContent": "center",
+      "alignItems": "center",
+      "children": [
+        {
+          "id": "label",
+          "type": "text",
+          "name": "Label",
+          "content": "Submit",
+          "fontFamily": "Inter",
+          "fontSize": 16,
+          "fill": "#FFFFFF"
+        }
+      ]
+    },
+    {
+      "id": "use",
+      "type": "ref",
+      "ref": "btn",
+      "name": "Submit instance",
+      "x": 200,
+      "y": 0,
+      "width": 160,
+      "height": 48,
+      "descendants": {
+        "label": {
+          "content": "Confirm"
+        }
+      }
+    }
+  ]
+}

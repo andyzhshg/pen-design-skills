@@ -13,6 +13,7 @@ MANIFEST_PATH = REPO_ROOT / "manifest.json"
 EVALS_PATH = REPO_ROOT / "evals" / "pen-command-suite.json"
 EXPECTED_SKILLS = {
     "ask-pen",
+    "pen-migrate",
     "pen-system",
     "pen-component",
     "pen-page",
@@ -22,6 +23,7 @@ EXPECTED_SKILLS = {
     "pen-design-core",
 }
 EXPECTED_COMMANDS = {
+    "pen-migrate",
     "pen-system",
     "pen-component",
     "pen-page",
@@ -107,7 +109,12 @@ def main():
     if commands != EXPECTED_COMMANDS | {"ask-pen"}:
         errors.append("evals: incomplete command coverage")
     ids = {case.get("id") for case in cases}
-    if len(ids) != len(cases) or not {"selection-only-review", "stale-write", "import-legacy"} <= ids:
+    migration_cases = {
+        "selection-only-review", "stale-write", "import-legacy",
+        "migrate-opt-in", "migrate-decline", "migrate-accepted",
+        "migrate-collision", "migrate-archived", "migrate-review",
+    }
+    if len(ids) != len(cases) or not migration_cases <= ids:
         errors.append("evals: duplicate id or missing migration scenarios")
     for case in cases:
         for field in ("id", "command", "prompt", "must", "must_not"):
@@ -115,6 +122,9 @@ def main():
                 errors.append(f"evals: {case.get('id', '(unknown)')} missing {field}")
 
     for required in (
+        SKILLS_ROOT / "pen-migrate" / "scripts" / "migrate.py",
+        REPO_ROOT / "evals" / "migration-example.json",
+        REPO_ROOT / "evals" / "test_migrate.py",
         REPO_ROOT / "README.md",
         REPO_ROOT / "scripts" / "install.py",
         REPO_ROOT / "evals" / "forward-test-protocol.md",
