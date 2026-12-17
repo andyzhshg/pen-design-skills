@@ -1,6 +1,6 @@
 {
   "name": "pen-command-suite",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "editor": "OpenPencil",
   "skills": [
     {"name": "ask-pen", "invocation": "explicit", "depends_on": ["pen-migrate", "pen-system", "pen-component", "pen-page", "pen-review", "pen-polish", "pen-sync-code"]},

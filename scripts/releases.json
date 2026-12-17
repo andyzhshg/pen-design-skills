@@ -1,0 +1,55 @@
+{
+  "0.1.0": {
+    "commit": "fca57d5452e886dcd50d9a3e03c2a1423f115155",
+    "skills": {
+      "ask-pen": "662cd4495a8e721e6044b53ad0041d829099ecee2056f45c4cfa8cef3b39414d",
+      "pen-component": "6abdd11d50d9b913fd2b0b7091ef93f97e25bd50c01a6f2d2b521443a091f10a",
+      "pen-design-core": "1e25ab89c9ed0ae54c10e5db11f1801ef973742ca0c866a32866fefaf52bc12d",
+      "pen-page": "eda8bac79dba6ede87a3ca043974cdfaeeedebd9890b86608ff1d02db516afaa",
+      "pen-polish": "b934fadfebc4207423f75a857e7dc99405010a90e1bfa0c8649c2dc540505042",
+      "pen-review": "7768af9a6c98d0a7254df7cedf91155f280ec1b3b0941615bac8c035356d9e1d",
+      "pen-sync-code": "c0c520b8ed8fa6b6f021d434350e21a8451143f8aa8e40e6e393a5ecd9befa40",
+      "pen-system": "11f83a098737b7b9958fa4a5ee16bef5510847f2784c98becc18f5809d9ad28e"
+    }
+  },
+  "0.2.0": {
+    "commit": "cdaaa1f9f7394593f7d5fc82fbd0e68a180d2214",
+    "skills": {
+      "ask-pen": "c3318166682d8fe742e54d2a686161b2e07b0a916ce1f80636266af54bc07046",
+      "pen-component": "cfe287d8b07f432ead7c88be52a44221a4bd6ee5f0fe7cd8e9a52550af230f19",
+      "pen-design-core": "d6245911461b9d64a9f1954a65d5e4750cb85d2ac7f841a7362fc73c5a3638b0",
+      "pen-page": "d6ec2055f84b8fae0edb2310128d685288683868d7dd4688db5db5033a210516",
+      "pen-polish": "34e98941c6c8a8272c2a7e7d5e69b6d12658f77a2f57074bcac75c05bb97d312",
+      "pen-review": "b0d22c72cd0d1c6a6d8bc6da3b345114c189258dc39cdd60b63a784fef4f81e5",
+      "pen-sync-code": "c1b324e9c8411300688924a285594befe833dc6883a7560d97177fafeea92766",
+      "pen-system": "5332d12bf4b31cb7edbbaaf4ebb98206dfe4f68e6428b2be4c4e8cf2bc10f855"
+    }
+  },
+  "0.3.0": {
+    "commit": "f71a2cac24d78586031aa89dcb81877902d7789a",
+    "skills": {
+      "ask-pen": "802a7450a1722a0bab91365c1be5444776d1140f2bdd0e65b7da0a08ca1df1c4",
+      "pen-component": "cfe287d8b07f432ead7c88be52a44221a4bd6ee5f0fe7cd8e9a52550af230f19",
+      "pen-design-core": "8779be657f4160efc95544c61bd1d8fb56edadd11ae4a82854ef21bc3abb8e0a",
+      "pen-migrate": "d16ae004ebb952a4ed2b8e3dfd00aa042e63b875783c9de9b06eb70156dfc40a",
+      "pen-page": "d6ec2055f84b8fae0edb2310128d685288683868d7dd4688db5db5033a210516",
+      "pen-polish": "34e98941c6c8a8272c2a7e7d5e69b6d12658f77a2f57074bcac75c05bb97d312",
+      "pen-review": "b0d22c72cd0d1c6a6d8bc6da3b345114c189258dc39cdd60b63a784fef4f81e5",
+      "pen-sync-code": "c1b324e9c8411300688924a285594befe833dc6883a7560d97177fafeea92766",
+      "pen-system": "5332d12bf4b31cb7edbbaaf4ebb98206dfe4f68e6428b2be4c4e8cf2bc10f855"
+    }
+  },
+  "0.4.0": {
+    "skills": {
+      "ask-pen": "cb4620f75ec51f8a3d946daae93649c329cb060a47f1934ae94ec5754771c4fe",
+      "pen-component": "1d0a80fa2d2c5582ee61e0216d9ca32fb612febc4aa8841e3eb44b1db88e3e25",
+      "pen-design-core": "37d329ab5d5d415bf6150bd874b58e04a3350cce15df3cbc88ed8ecb6b3850b0",
+      "pen-migrate": "cd67644ee7944631a158b0fa41b0d297c21b27d3845ac34fddcf5e52c15457a1",
+      "pen-page": "d9ad62d99b0597f93ed3d1c0f4bd998c3159f84250be943793446916aa7c7fa5",
+      "pen-polish": "ef213451c6b69fcf759a7f8336d46c0ce88701c738220963a38f7aafa99e5e1b",
+      "pen-review": "95b46756fa9c9e7ca9f7acb2734ad33176dac323f8ec0270d2aae2cc61c1186a",
+      "pen-sync-code": "846e8e0f1ddfe46a40b63c9ec83edd8aae4cc5b889cf7c2e4155c71173f11854",
+      "pen-system": "32547b8291f244917bb81cf07f984841d329019d2dc1795550b40d314b1ba9ae"
+    }
+  }
+}

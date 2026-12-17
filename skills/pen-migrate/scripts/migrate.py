@@ -59,6 +59,26 @@ def paths(source, output):
     return source, output.parent.resolve(strict=True) / output.name
 
 
+def check_fidelity(original, info, variables):
+    """Detect obvious loss, without claiming visual or semantic equivalence."""
+    issues = []
+    for role, expected in (("COMPONENT", original["components"]),
+                           ("INSTANCE", original["layers"].get("ref", 0))):
+        if (info.get("types") or {}).get(role, 0) < expected:
+            issues.append(f"Fewer {role} nodes than expected")
+    if variables is not None:
+        if variables.get("count", 0) < original["variables"]:
+            issues.append("Fewer variables than expected")
+        if len(original["themes"]) == 1:
+            required = set(next(iter(original["themes"].values())))
+            modes = [set(c.get("modes", [])) for c in variables.get("collections", [])]
+            if not any(required <= m for m in modes):
+                issues.append("Missing or renamed modes")
+    return {"status": "differences" if issues else "partial", "issues": issues,
+            "pending": ["instance sources and overrides", "bindings and mode values",
+                        "fonts, images, layout and visual comparison"]}
+
+
 def convert(source, output, expected, executable, original):
     cli = shutil.which(executable)
     if not cli:
@@ -81,6 +101,12 @@ def convert(source, output, expected, executable, original):
             raise ValueError("Cannot verify the converted document")
         if original["layers"] and info["totalNodes"] == 0:
             raise ValueError("Conversion lost all layers")
+        variables = None
+        if original["variables"] or original["themes"]:
+            variables = json.loads(run("variables", str(staged), "--json"))
+            if not isinstance(variables, dict):
+                raise ValueError("Cannot inspect variables")
+        original["verification"] = check_fidelity(original, info, variables)
         if digest(source) != expected:
             raise ValueError("Source changed during conversion. Inspect again.")
         # An exclusive link fails if another process claimed the path after preview.
@@ -113,5 +139,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (ValueError, OSError, subprocess.SubprocessError, RecursionError) as exc:
+    except (ValueError, TypeError, AttributeError, OSError, subprocess.SubprocessError, RecursionError) as exc:
         sys.exit(f"Migration stopped: {exc}")

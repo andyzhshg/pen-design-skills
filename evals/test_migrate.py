@@ -1,6 +1,7 @@
 """Exercise migration guards. Set OPENPENCIL_TEST_CLI to run the actual round trip."""
 
 import json
+import runpy
 import os
 from pathlib import Path
 import subprocess
@@ -40,6 +41,12 @@ class MigrationTests(unittest.TestCase):
         self.assertEqual(list(self.root.iterdir()), [self.source])
         self.assertEqual(self.source.read_bytes(), self.original)
 
+    def test_partial_loss(self):
+        check = runpy.run_path(str(SCRIPT))["check_fidelity"]
+        report = check(self.call(), {"types": {"TEXT": 2}}, {"count": 0})
+        self.assertEqual(report["status"], "differences")
+        self.assertEqual(len(report["issues"]), 4)
+
     def test_stale_or_missing_digest(self):
         sha = self.call()["sha256"]
         self.assertIn("sha256", self.call("--apply", ok=False))
@@ -70,6 +77,8 @@ class MigrationTests(unittest.TestCase):
         sha = self.call()["sha256"]
         report = self.call("--apply", "--sha256", sha, "--cli", CLI)
         self.assertEqual(report["status"], "saved")
+        self.assertEqual(report["verification"]["status"], "partial")
+        self.assertFalse(report["verification"]["issues"])
         self.assertEqual(self.source.read_bytes(), self.original)
 
         def read(command, *args):
