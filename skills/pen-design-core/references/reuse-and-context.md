@@ -1,70 +1,23 @@
-# 项目 Context 与复用决策
+# 项目事实与复用
 
-原则：**Skill 保存决策方法，项目保存项目事实。** 运行时从环境建立证据映射，不在 Skill 中缓存 token 值、组件清单、node ID 或目录结构。
+## 查清范围
 
-## Context Discovery
+先读目标子树、邻近命名、布局、组件来源与变量绑定，按需核对项目 `AGENTS.md`、设计规范、品牌资料、代码 tokens、组件 API、断点和测试。分别记录 tokens、组件、内容与行为、视觉方向、响应式的权威来源。关键事实附节点或文件位置。遇到冲突才提问。项目事实留在项目。
 
-按需读取，读到足以覆盖目标即停止：
+## 变量和模式
 
-1. active `.pen`：target subtree、variables、themes、components、instances、imports 与邻近命名；
-2. 项目约定：`AGENTS.md` / `CLAUDE.md`、设计文档和任务规格；
-3. 代码真值：token/theme 配置、component API、states、breakpoints、icons/fonts、tests 与 examples；
-4. 用户提供的参考：截图、品牌资料、竞品和 acceptance criteria。
+1. `list_collections` → `get_collection(id)` 找出集合、默认模式和每个 mode ID。用 `list_variables` 搜候选，按集合 ID、名称、类型和语义确认唯一性。用 `get_variable(id)` 的 `valuesByMode` 查各模式与别名。列表的简短 `value` 只表示默认模式。
+2. 对代表节点查 `get_bindings(id)` 和 `get_variable_modes(id)`。确认具体字段、变量 ID、继承来源和生效值。值相同不代表已绑定。模式可能从父级继承，子级也能覆盖。
+3. 已获写入授权时，缺失的集合与变量可用 `create_collection`、`create_variable`。`set_variable(id, mode, value)` 用变量 ID 和模式 ID 改共享值。`set_variable_mode(ids, collection, mode)` 只改变指定图层或页面显示的已有模式，`mode: null` 恢复继承。增加模式需核对当前工具实际支持的创建路径。不要靠切换模式来创建模式。
+4. `bind_variable(node_id, field, variable_id)` 按类型绑定现有属性。例子包括 COLOR 对应 `fills/0/color`，FLOAT 对应 `itemSpacing`。先核对填充索引与字段，传 `null` 会解绑。改后重新读变量、绑定、有效模式及受影响的实例。涉及视觉时检查实际图像。
 
-记录每条关键结论的 provenance：来源文件、node ID、文档段落或用户确认。项目文档默认只读；只有调用命令授权且位置符合现有约定时才更新。
+## 组件与库
 
-## Source-of-Truth Ledger
+用 `list_components` 区分 `document` 与 `libraries` 来源，必要时查 `list_libraries`。注意过滤范围和结果上限。结合 `get_node`、`get_jsx` 与 `export_component_map` 检查实际类型、来源、变体、覆盖与引用数量。名称相同或外观相似时逐项核实。数据不足时说明来源未确认。
 
-不要把“设计”或“代码”整体指定为唯一真值。逐类决定：
+- **Reuse**。角色、属性、状态和变量兼容时复用。嵌入新布局可用 `<Instance of="组件ID" />`。使用 `create_instance(component_id)` 后核对父级，必要时在授权范围内 `reparent_node`。库组件按 `library_id` 和 `asset_key` 调用 `insert_library_component`，有固定修订时保留。
+- **Repair**。只有问题属于共享来源、来源可编辑且授权覆盖传播影响时才改源，并复查代表实例和覆盖。
+- **Wrap / Extend**。需要局部差异时优先属性、插槽或外层布局，保留实例关系。
+- **Create**。本地、已启用的库和项目代码都没有兼容候选时才新建，说明差异。一次性容器可保持 Frame。
 
-| 类别 | 常见候选 | 必须确认 |
-| --- | --- | --- |
-| Design tokens | Pen variables、代码 token、品牌规范 | 权威侧、语义映射、冲突处理 |
-| Components | local Pen component、imported library、code component | ownership、API、variants/states |
-| Content / behavior | 产品规格、运行代码、设计稿 | 哪一侧代表当前产品行为 |
-| Visual direction | 已确认 brief、品牌资料、目标截图 | 哪个 reference 限制构图与质感 |
-| Responsive / states | 代码、项目规范、设计 frames | breakpoints、empty/error/loading 等覆盖范围 |
-
-有冲突时把它变成 design frontier 问题；无冲突时直接在 design contract 中记录映射。
-
-## Reuse Ladder
-
-按此顺序寻找候选：
-
-1. 当前项目已有 local variables / components；
-2. 项目已采用的 imported design library；
-3. 代码侧已有 component / token counterpart；
-4. 新建资产。
-
-对候选逐项检查：semantic role、structure/API、variants/states、token/theme model、responsive behavior、ownership/editability、code mapping 与 accessibility。视觉相似本身不构成复用理由。
-
-## 四种决策
-
-- **Reuse**：语义、API/结构、状态和 token 模型匹配；直接使用 instance 或既有资产。
-- **Repair**：它本来就是同一资产，缺陷属于当前写入范围且本地可维护；修复 source，再让 instances 继承。
-- **Wrap / Extend**：基础语义和结构可复用，但 slot、API 或局部状态不同；保留来源，用 wrapper/composition 表达差异。
-- **Create**：没有兼容资产、来源不可修改，或语义/API 差异足以形成独立概念；创建前记录不复用的具体原因。
-
-一次性页面结构可以保留为 frame；只有重复、传播或稳定 API 需要时才 componentize。避免为了“整齐”抽象没有复用收益的结构。
-
-## Context Brief
-
-复杂或跨会话任务在 design contract 中保留精简 context brief：
-
-```markdown
-Evidence: 关键来源与定位
-Authority: 各类别的 source of truth
-Reuse map: Reuse / Repair / Wrap / Create 及理由
-Conflicts: 已解决方式或待用户决定项
-Write scope: 授权文件与 nodes
-Acceptance: 结构、视觉或测试证据
-```
-
-引用来源，不复制完整 inventory。只有项目已有明确文档位置且本轮需要跨会话保存时才落盘。
-
-## 完成条件
-
-- 每个复用资产都能追溯来源和 compatibility 判断；
-- 每个新建资产都有“为什么现有候选不兼容”的证据；
-- 每类真值冲突已解决或进入 frontier；
-- 没有静默创建平行 token 或 component system。
+交付时说明复用了什么、影响到哪里、哪些约束未能核实。只在项目约定和授权范围内更新长期设计文档。

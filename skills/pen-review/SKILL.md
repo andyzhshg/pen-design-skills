@@ -1,16 +1,12 @@
 ---
 name: pen-review
-description: "只读检查 Pen 设计，不进行修改（Review a Pen design read-only）。"
+description: "只读检查 OpenPencil 设计或分享的选区，给出有证据的修复建议（Read-only review）。"
 ---
 
-# Pen Review：只读体检
+# OpenPencil 只读体检
 
-使用 `$pen-review` frontier 和 **read-only** 写入边界运行 `$pen-design-core`。
+按 [共享流程](../pen-design-core/SKILL.md) 执行 `$pen-review`。只连接 OpenPencil MCP。
 
-在已确认范围内检查 object-tree 与 layout 风险、命名、literal-value drift、variable bindings、component reuse、themes、responsive behavior、accessibility signals、hierarchy、density 和 visual craft。存在项目标准时与其对照。
+全程 **read-only**。不修改设计、选区、视口、活动页面、主题、文件或代码。即使用户同时要求自动修复，也只诊断并给出后续建议。仅使用只读工具，图像直接返回，不传输出路径。禁用 `lint_fix`、补丁应用、评论、保存和撤销等有副作用的操作。
 
-先报告证据，再给建议。按照 user impact、propagation risk 和 repair cost 排序。区分客观事实与视觉判断。
-
-不修改 `.pen`、代码或项目设计文档。局部视觉改动推荐 `$pen-polish`；组件缺陷推荐 `$pen-component`；系统 foundation 问题推荐 `$pen-system`。
-
-完成条件：所有已确认 review lenses 均已覆盖；每个发现都有证据和 scope；最高价值修复项拥有清楚且互不重叠的 owner。
+按已确认范围检查结构与布局、变量和实例复用、模式与状态覆盖、可访问性信号、层级和质感。逐项说明已查和不可见的范围，区分事实、风险和审美判断。按影响和传播范围排序，给出节点证据、修复归属和验收方法。

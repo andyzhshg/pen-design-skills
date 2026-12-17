@@ -1,14 +1,14 @@
 ---
 name: pen-component
-description: "构建或改进一个可复用 Pen 组件或组件族（Build or refine a reusable component）。"
+description: "构建或改进 OpenPencil 可复用组件、变体和实例（Components and variants）。"
 ---
 
-# Pen Component：组件构建
+# OpenPencil 组件构建
 
-使用 `$pen-component` frontier 运行 `$pen-design-core`。
+按 [共享流程](../pen-design-core/SKILL.md) 执行 `$pen-component`。只连接 OpenPencil MCP。
 
-负责一个 reusable component 或一个紧密耦合的组件族。写入前检查它的 semantic role、anatomy、properties、slots、variants、states、variable bindings、已有 Pen instances 和代码侧 API。
+负责一个组件或紧密关联的组件族。检查语义、结构、属性、插槽、状态、现有实例、变量绑定及项目的代码 API。区分修改共享源与只改某个实例，先判断传播范围。
 
-复用当前设计系统。如果缺少 foundation，准确报告 gap，不静默创建平行系统。广泛 foundation 工作转给 `$pen-system`，页面构图转给 `$pen-page`。
+现有来源优先复用。新建时可以用设计 JSX 的 `Component`，或用 `convert_to_components` 转换已授权的 Frame。需要组件集时核对各组件同父级，按 `State=Default` 等维度命名，再 `combine_as_variants`。绑定先在源上验证。
 
-完成条件：每个已确认 state 都有正确结构和 bindings；适合时至少核验一个代表性 instance；聚焦 screenshot 与结构检查结论一致。
+按需求核对每个状态，验证代表性 `INSTANCE` 的来源、覆盖和继承，检查图片与布局。缺少全局规则时报告缺口，由 `$pen-system` 处理。

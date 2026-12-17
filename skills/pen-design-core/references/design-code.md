@@ -1,75 +1,30 @@
-# Design ↔ Code Reconciliation
+# OpenPencil 与代码同步
 
-原则：**同步是 reconciliation，不是复制。** 先建立 mapping contract，再修改单一 target side；按类别选择 authority，不把设计或代码整体宣布为唯一真值。
+## 先定方向
 
-## Sync Profile
+确认源、唯一写入侧、文件和节点范围、需要保留的接口与验收条件。token-only 限制内容，仍需确定方向。设计和代码都要改时，先核对冲突和阶段顺序，第一阶段完成后重读两侧再开始第二阶段。
 
-先确认一种方向：
+每项记录语义角色、设计集合/模式/变量或组件、代码路径与符号、权威来源、转换规则、目标改动、验证方法和状态。
 
-- **Design → Code**：Pen 表达已确认结构与视觉；代码侧实现并保留 stack、public API 和 behavior contracts。
-- **Code → Design**：代码表达当前 product behavior；Pen 侧重建设计表示并保留 semantic API、states 与 responsive rules。
-- **Token-only**：只对齐 variables/tokens，不顺带重写 components 或 pages。
+- `exact` 语义和表示一致。
+- `mapped` 表示不同，说明命名、单位、组合或状态转换。例如 rem 换算要有根字号依据。
+- `intentional divergence` 保留经确认的别名、平台惯例或运行时差异。
+- `unsupported` 记录当前工具或平台缺口。
+- `conflict` 标记待决冲突，解决前保护相关范围。
 
-明确 source side、target side、授权 files/nodes、stack、checks 和 visual comparison scope。同一批次只写一个 side；双向改动拆成两个已确认阶段。
+## Design → Code
 
-## Mapping Contract
+- 查设计来源、组件关系、交互和各模式实际值。`export_component_map` 供核对实例与候选属性。生成前端代码前先 `get_codegen_prompt`，按需用 `export_code` 查看支持框架的结果。结合当前项目组件、导航、国际化、数据和状态实现，保留公开 API。用原生布局表达重排与约束。
+- `export_design_tokens` 可返回 CSS、Tailwind 或 DTCG。核实 `issues`、选择器、别名、类型和单位。DTCG 可能包含所有集合、模式和样式，集合与类型过滤不适用。范围不允许时逐个读取变量。
+- 只写指定代码。根据项目执行相关格式、类型、测试、构建和运行时检查，核对设计源未变。
 
-为每个 in-scope 项记录：
+## Code → Design
 
-```markdown
-Category / semantic role:
-Pen source: variable、component、node 或 theme
-Code source: token、component、API 或 file
-Authority: Pen | code | project spec | user decision
-Transform: naming、units、composition 或 state mapping
-Status: exact | mapped | intentional divergence | unsupported | conflict
-Target write:
-Verification:
-```
+- 查代码侧组件 API、props、slots、状态、断点和默认值。令牌按语义、类型、模式逐一比对。复用既有绑定与实例。避免用屏幕坐标表达布局意图。
+- 单个值按 [变量流程](reuse-and-context.md) 用 `set_variable` 更新指定 mode ID，并读回其他模式和代表消费者。仅同步 tokens 时不改画板、样式或组件结构。
+- `import_design_tokens` 会更新同名集合、模式和变量，也可能创建样式。只有明确授权批量范围且已核对文件路径、模式、别名和冲突时才使用。按实际需要限制 `styles` 与 `add_missing`，检查新增、更新、跳过和错误项。不可当成预览。
+- 只写获准的 OpenPencil 目标，核对代码源未变。
 
-`exact` 表示语义与表示一致；`mapped` 表示语义一致但表示需要转换；`intentional divergence` 必须有原因；`unsupported` 记录工具或平台缺口；`conflict` 进入 design frontier。
+## 验收
 
-## Category Rules
-
-### Tokens / Variables
-
-按 semantic role 与 type 映射，再比较 theme values。允许明确的 unit/name transform，例如 `16px ↔ 1rem`；保留转换依据。优先复用 target 侧已有 token，近似值先判定是映射、漂移还是新语义。
-
-### Components / APIs
-
-映射 component boundary、props、slots、variants、states、defaults 与 ownership。视觉相似不等于 API 兼容；优先调用 target 侧已有 abstraction。设计无法表达的 runtime behavior 留在 code contract，不伪造成 Pen 属性。
-
-### Layout / Responsive
-
-翻译 layout intent：flow、alignment、gap、container、priority、reflow 与 breakpoint behavior。使用 target stack 的原生布局；不要逐坐标转译，也不要把桌面 frame 等比缩小成移动端。
-
-### Content / States / Assets
-
-使用固定 comparison content 覆盖 default、loading、empty、error、disabled 和 content extremes。复用项目 icons/fonts/assets 并保留 provenance；运行时数据、focus、animation 和 platform-specific behavior 可作为有意差异。
-
-## Reconciliation Loop
-
-1. 盘点两侧 in-scope assets 与项目约定；
-2. 逐类确认 authority，生成 mapping contract 与 unresolved conflicts；
-3. 用户确认 conflicts、write scope 与 intentional divergences；
-4. 按 dependency 顺序应用 target-side mini-transactions：tokens → components → composition → states；
-5. 每批在 target native surface 读回并运行 checks；
-6. 固定 viewport、theme、state 与 content，做一张聚焦 visual comparison；
-7. 更新 mapping status 与 divergence ledger。
-
-## Verification Matrix
-
-| Surface | 证据 |
-| --- | --- |
-| Code | format/lint、types、tests、build、public API 与 runtime state behavior |
-| Pen | variable bindings、component instances、resolved layout、theme/state coverage |
-| Shared | 同 viewport/theme/content/state 的 hierarchy、density、type、spacing 与 alignment 对照 |
-| Divergence | 每项差异的原因、owner、是否暂时、后续 acceptance |
-
-视觉 comparison 只证明可见结果；tests 只证明已编码 contract。两者都需要。
-
-## Divergence Ledger
-
-记录 `item → reason → authority → owner → permanent/temporary → verification`。合理差异包括 platform convention、accessibility、runtime-only behavior、技术限制和已确认改善。未记录的差异视为 drift。
-
-完成条件：所有 in-scope mapping 均有非 `conflict` 状态；target native checks 通过；聚焦 visual comparison 完成；intentional / unsupported 差异有 ledger；未授权 side 保持不变。
+复核绑定、模式、实例、布局、状态和目标侧原生检查。有可见变化时固定 viewport、内容、状态和主题作图像对照。纯数据映射以值、别名、类型、绑定和保留项为主要证据。逐项记录差异原因、归属、影响和后续验证，标明仍未解决或缺少对照的部分。

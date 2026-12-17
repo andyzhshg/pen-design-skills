@@ -1,78 +1,29 @@
-# 结构与视觉质量（Quality）
+# 结构和视觉核验
 
-原则：**cheap-first，证据先于建议。** 先用 object tree、resolved layout 和 bindings 回答确定性问题，再用一张聚焦 screenshot 回答视觉问题。脚本只发现 candidates，不替代设计判断。
+按问题选证据。只读审查全程保持当前编辑器和文件状态，任何带修复、保存、切换、改设置或输出到磁盘的操作都越过了审查边界。
 
-## Evidence Ladder
+| 问题 | 最小证据 |
+| --- | --- |
+| 目标和层级 | `get_page_tree`、`get_node` 核对类型、父子、文本和实例 |
+| 布局与排版 | `get_bounds` 查绝对边界，结合父级、裁剪、Auto Layout 与文本尺寸。检查长文本和字体替换 |
+| 系统一致性 | `get_bindings`、`get_variable_modes`、组件来源和覆盖。列出已看到的模式与状态 |
+| 结构与可访问性 | `lint(ids, preset)` 限定目标及后代。`accessibility` 检查对比度、触控区和字号。记录规则、结果上限和不可见部分 |
+| 页面级问题 | 仅在范围允许时用 `analyze_overlaps`、`analyze_colors`、`analyze_typography`、`analyze_spacing`、`get_font_status`。逐项核实叠层意图、网格基准与字体 |
+| 视觉与对比 | `export_image(ids, format="PNG")` 聚焦实际画板，不传 `path`。检查返回图像，记录目标、内容、比例、模式与状态。前后使用同样条件 |
 
-按顺序执行，前一级已足以回答时不升级成本：
+选区受限时只按 [workflow.md](workflow.md) 读取分享内容。工具返回零条问题只覆盖检查过的规则与范围。没有运行时证据就不推断真实断点行为、键盘导航或读屏结果。没有取得图片时明确“未取得图像（not captured）”，不下视觉结论。未实际观察的对照列为待检查。
 
-1. **Structure**：hierarchy、node type、names、component/instance relationships；
-2. **Layout**：resolved bounds、fit/fill、alignment、gap/padding、overflow、clipping、text growth；
-3. **System**：variables、themes、literal drift、duplicate tokens、instance reuse、state coverage；
-4. **Product**：真实 content、behavior、responsive targets、empty/loading/error states、accessibility signals；
-5. **Visual**：聚焦 screenshot 中的 hierarchy、density、balance、rhythm、brand signal 与 craft；
-6. **Comparison**：与 confirmed brief、reference 或 before state 对照。
+## 视觉诊断
 
-截图前先写出它要回答的问题和最小 scope。一个视觉里程碑使用一张聚焦图；object tree 能回答的问题不靠截图猜。只把本轮实际观察到的结果称为 evidence；尚未执行的 screenshot、audit 或 comparison 明确标为 next check。
+先确定用户希望第一眼看到的内容，再找证据最强的一项偏差。以下调整只供已授权的打磨使用。
 
-Screenshot evidence 必须对应本轮工具实际返回的 image artifact，并标明 target node / region。没有 artifact 时写 `Screenshot: not captured`，只列入 blocker 或 next check；不得出现在 Reads、已完成检查或 visual evidence 中。
-
-## Review Lenses
-
-按调用命令确认的 scope 覆盖相关 lenses：
-
-- **Integrity**：broken refs、invalid bindings、unexpected literals、duplicate assets、naming drift；
-- **Layout**：overlap、clipping、overflow、unstable sizing、misalignment、broken reflow；
-- **Coverage**：themes、variants、interaction states、responsive frames、content extremes；
-- **Accessibility**：contrast candidates、text legibility、target size、focus/error/disabled signals；
-- **Hierarchy**：第一、第二、第三视觉落点是否符合 product priority；
-- **Craft**：spacing rhythm、radius、type scale、icon style、border/shadow strength 是否一致；
-- **Identity**：真实内容与品牌信号能否区分产品，是否仍是 generic template。
-
-## Failure Classes
-
-| Class | 主要信号 | 第一杠杆 |
+| 症状 | 观察点 | 首选调整 |
 | --- | --- | --- |
-| Busy | 注意力竞争者过多、强调信号泛滥 | **Pare**：删除或降级最弱竞争者 |
-| Empty | 信息纹理和视觉锚点不足 | 增加真实 content / metadata / anchor |
-| Generic | 选择安全但缺乏产品特征 | **Amplify**：强化一个品牌或构图信号 |
-| Weak hierarchy | 多个元素争夺第一层级 | 重排尺度、位置、对比和 primary action |
-| Inconsistent craft | spacing、type、icon、surface 漂移 | **Finalise**：统一系统细节 |
-| Responsive failure | 小尺寸仅被压缩，内容与导航未重排 | 改变 composition 与 priority |
+| 过忙 | 多个强调色或同等重量的操作 | 降低次要元素对比 |
+| 空散 | 关联内容分离，缺少锚点 | 重组留白和间距 |
+| 模板感 | 装饰与产品内容无关 | 从现有品牌与内容提炼一个特征 |
+| 层级弱 | 标题、正文、主操作争夺注意力 | 调整一个字号或对比层级 |
+| 细节不一致 | 圆角、字重、图标、阴影漂移 | 回到现有变量或样式 |
+| 窄屏失效 | 截断、挤压、操作不可达 | 定位布局约束，需重排结构时转页面任务 |
 
-一次 polish 只处理一个 primary class。强度太高但元素应保留时使用 **Soften**，不要误用 Pare。
-
-## Finding Contract
-
-每个发现使用：
-
-```markdown
-Lens / Severity:
-Evidence: node、property、bounds、screenshot region 或 comparison
-Fact or judgment: structural fact | risk | visual judgment
-Impact / propagation:
-Owner: system | component | page | code
-Repair lever:
-Acceptance check:
-```
-
-按 user impact、propagation risk、evidence confidence 和 repair cost 排序。不要用伪精确总分掩盖判断。
-
-## Review 与 Polish
-
-- `$pen-review` 保持 read-only：覆盖已确认 lenses，输出有 owner 的优先发现，不执行 repair。
-- `$pen-polish` 先确认 primary failure class、替代信号和 preserve invariants；只修改对应杠杆，并用同一 ladder 验证 before/after。
-- 系统性问题交给 `$pen-system`，组件 source 问题交给 `$pen-component`，代码映射问题交给 `$pen-sync-code`。
-
-## Read-only Audit Script
-
-当磁盘 `.pen` 已保存且需要全量统计时运行：
-
-```bash
-python3 <pen-design-core-directory>/scripts/audit_pen.py path/to/file.pen
-python3 <pen-design-core-directory>/scripts/audit_pen.py --mode contrast path/to/file.pen
-```
-
-脚本读取明文 JSON，只报告 structure/token/contrast candidates；resolved layout、imports 语义和最终视觉仍以 live Pen/MCP 为准。脚本观察磁盘文件，MCP 观察 editor memory；运行前确认保存边界。
-
-完成条件：所有已确认 lenses 都有证据；事实与视觉判断分开；最高优先发现拥有 owner、repair lever 和 acceptance check；截图数量与问题一一对应。
+报告按影响、传播范围、证据和修复成本排序。每项给出事实或判断、具体节点、用户影响、归属（system / component / page / code）、建议与验收方法。打磨完成后复核原有结构、内容、交互、绑定和视觉前后差异。

@@ -1,16 +1,14 @@
 ---
 name: pen-page
-description: "根据已确认需求组装新的 Pen 页面或流程（Compose a Pen page or flow）。"
+description: "在 OpenPencil 中用现有设计系统组装页面、响应式画板或流程（Compose screens）。"
 ---
 
-# Pen Page：页面构建
+# OpenPencil 页面构建
 
-使用 `$pen-page` frontier 运行 `$pen-design-core`。
+按 [共享流程](../pen-design-core/SKILL.md) 执行 `$pen-page`。只连接 OpenPencil MCP。
 
-负责 `.pen` 中的一个页面或有边界的 flow。实质写入前确认 audience、primary job、真实 content、states、responsive targets、visual direction、复用 components、保留约束和完成证据。
+确认用户任务、主要操作、真实内容、状态、屏幕宽度、视觉方向和保留项。先找目标 Page、现有导航、变量、组件与相邻画板的边界。明确要求新建编辑器 Page 时才用 `create_page`。
 
-使用已有 variables 与 components 组装页面。缺少的一次性结构可在页面内创建；复用组件工作转给 `$pen-component`，广泛系统决定转给 `$pen-system`。如果交付物是可抛弃代码而不是 `.pen`，使用项目的 `prototype` Skill。
+先搭 Frame 与 Auto Layout 骨架，再放实例与内容，最后处理表面细节。一次性结构留在页面内。共享组件或设计标准的变更另定范围。
 
-页面属于重要功能、跨越多个会话或项目要求 design brief 时，保存 design contract。
-
-完成条件：已确认 states 与 responsive targets 已呈现；结构检查通过；聚焦 screenshots 表达了预期层级和 primary action。
+逐项核对约定的 viewport、状态和长文本。检查画板不覆盖相邻设计，主要操作在目标尺寸下可见，提供对应画板的结构和图像证据。

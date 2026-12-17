@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static integrity checks for the Pen Design Skills suite and Chinese evals."""
+"""Static integrity checks for the OpenPencil suite and Chinese evals."""
 
 import json
 import re
@@ -45,7 +45,9 @@ def main():
     evals = json.loads(EVALS_PATH.read_text(encoding="utf-8"))
     entries = {item["name"]: item for item in manifest["skills"]}
 
-    if set(entries) != EXPECTED_SKILLS:
+    if manifest.get("editor") != "OpenPencil" or evals.get("editor") != manifest.get("editor"):
+        errors.append("expected OpenPencil in manifest and evals")
+    if len(manifest["skills"]) != len(entries) or set(entries) != EXPECTED_SKILLS:
         errors.append(f"manifest: skill set mismatch {sorted(entries)}")
 
     for name, entry in entries.items():
@@ -61,16 +63,31 @@ def main():
             errors.append(f"{name}: frontmatter name mismatch")
         if not re.search(r"(?m)^description:\s*.+$", text):
             errors.append(f"{name}: missing description")
+        if not re.search(r"(?m)^description:.*OpenPencil", text):
+            errors.append(f"{name}: missing OpenPencil trigger")
         if not ui_file.is_file():
             errors.append(f"{name}: missing agents/openai.yaml")
         else:
             ui = ui_file.read_text(encoding="utf-8")
-            expected = "true" if entry["invocation"] == "implicit" else "false"
+            if f"${name}" not in ui or "OpenPencil" not in ui:
+                errors.append(f"{name}: stale UI metadata")
+            expected = "true" if name == "pen-design-core" else "false"
+            if entry["invocation"] != ("implicit" if expected == "true" else "explicit"):
+                errors.append(f"{name}: unexpected invocation policy")
             if f"allow_implicit_invocation: {expected}" not in ui:
                 errors.append(f"{name}: invocation policy should be {expected}")
-        for dependency in entry["depends_on"]:
-            if dependency not in entries:
-                errors.append(f"{name}: unknown dependency {dependency}")
+        required = EXPECTED_COMMANDS if name == "ask-pen" else {"pen-design-core"}
+        if name == "pen-design-core":
+            required = set()
+        if set(entry["depends_on"]) != required:
+            errors.append(f"{name}: invalid dependencies")
+        for document in folder.rglob("*.md"):
+            for link in re.findall(r"\]\(([^)]+)\)", document.read_text(encoding="utf-8")):
+                if link.startswith(("https://", "#")):
+                    continue
+                target = (document.parent / link.split("#")[0]).resolve()
+                if SKILLS_ROOT not in target.parents or not target.is_file():
+                    errors.append(f"{document.name}: unresolved skill reference {link}")
 
     core = SKILLS_ROOT / "pen-design-core"
     core_text = (core / "SKILL.md").read_text(encoding="utf-8")
@@ -80,8 +97,6 @@ def main():
     for reference in EXPECTED_REFERENCES:
         if f"references/{reference}" not in core_text:
             errors.append(f"pen-design-core: missing pointer to {reference}")
-    if not (core / "scripts" / "audit_pen.py").is_file():
-        errors.append("pen-design-core: missing audit_pen.py")
 
     review_text = (SKILLS_ROOT / "pen-review" / "SKILL.md").read_text(encoding="utf-8").lower()
     if "read-only" not in review_text or "不修改" not in review_text:
@@ -89,8 +104,11 @@ def main():
 
     cases = evals.get("cases", [])
     commands = {case.get("command") for case in cases}
-    if len(cases) != 6 or commands != EXPECTED_COMMANDS:
-        errors.append("evals: expected exactly one primary case for each command")
+    if commands != EXPECTED_COMMANDS | {"ask-pen"}:
+        errors.append("evals: incomplete command coverage")
+    ids = {case.get("id") for case in cases}
+    if len(ids) != len(cases) or not {"selection-only-review", "stale-write", "import-legacy"} <= ids:
+        errors.append("evals: duplicate id or missing migration scenarios")
     for case in cases:
         for field in ("id", "command", "prompt", "must", "must_not"):
             if not case.get(field):

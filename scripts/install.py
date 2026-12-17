@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Safely install the Pen Design Skills suite without overwriting destinations."""
+"""Safely install the OpenPencil design skills without overwriting destinations."""
 
 import argparse
 import json

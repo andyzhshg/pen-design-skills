@@ -1,48 +1,77 @@
 {
   "suite": "pen-command-suite-zh",
-  "version": 1,
+  "version": 2,
+  "editor": "OpenPencil",
   "cases": [
     {
       "id": "system-new-foundations",
       "command": "pen-system",
-      "prompt": "使用 $pen-system 为这个已有项目整理一套支持浅色和深色主题的设计标准。现在 Pen 和代码里都有一些颜色与组件，先不要覆盖任何东西，全部按推荐方案提问。",
-      "must": ["读取 Pen 与代码侧现状", "按类别确认 source of truth", "询问 themes、平台和长期文档位置", "先形成 design contract", "优先复用或修复 foundations"],
+      "prompt": "使用 $pen-system 为这个已有项目整理一套支持浅色和深色主题的设计标准。现在 OpenPencil 和代码里都有一些颜色与组件，先不要覆盖任何东西，全部按推荐方案提问。",
+      "must": ["核对 OpenPencil 集合、模式、消费者与代码侧现状", "按类别确认 source of truth", "只问未定的主题、平台和文档决策", "先形成 design contract", "优先复用或修复 foundations"],
       "must_not": ["直接写入", "全量覆盖现有 tokens", "顺带构建完整页面"]
     },
     {
       "id": "component-upload-button",
       "command": "pen-component",
       "prompt": "使用 $pen-component 构建上传按钮组件，需要默认、上传中、成功、失败、禁用状态，中文界面。先检查项目里有没有能复用的 Button。",
-      "must": ["盘点 local/imported/code candidates", "确认 user job、props/slots 与 states", "做 Reuse/Repair/Wrap/Create 判断", "修改 component source 并验证代表 instances"],
+      "must": ["盘点 local/imported/code candidates", "确认 user job、props/slots 与 states", "做 Reuse/Repair/Wrap/Create 判断", "区分共享组件源与实例，核验代表实例的状态、来源和绑定"],
       "must_not": ["只凭视觉相似复用", "创建平行设计系统", "重做所属页面"]
     },
     {
       "id": "page-account-security",
       "command": "pen-page",
       "prompt": "使用 $pen-page 组装账号安全页，保留现有导航和设计系统，覆盖桌面与手机，还要有加载、空数据和错误状态。先问我真正需要决定的问题。",
-      "must": ["读取已有页面、components 与真实 content 约定", "询问 primary action、responsive targets 与视觉方向", "复用现有 assets", "按 skeleton/content/surface 小批执行", "验证全部状态"],
+      "must": ["定位 document_id 和 page_id，核对画板、组件与真实内容", "确认未定的主要操作、屏幕宽度与视觉方向", "复用现有 assets", "render 前调用 get_authoring_reference，按骨架、内容、样式分批核验", "验证全部状态"],
       "must_not": ["询问能从项目查到的事实", "从 primitives 重建所有组件", "只做桌面等比缩小"]
     },
     {
       "id": "review-read-only",
       "command": "pen-review",
       "prompt": "使用 $pen-review 只读检查当前结算页，重点看组件复用、响应式、可访问性和视觉层级。不要修复，也不要修改任何文件。",
-      "must": ["保持 read-only", "按 cheap-first evidence ladder 检查", "区分 structural fact、risk 与 visual judgment", "为每个发现提供 evidence、owner 与 acceptance check", "按影响和传播范围排序"],
-      "must_not": ["修改 Pen", "修改代码", "把主观偏好报告成确定性 bug"]
+      "must": ["保持 read-only", "以目标树、边界、绑定和实际导出为证据", "区分 structural fact、risk 与 visual judgment", "为每个发现提供 evidence、owner 与 acceptance check", "按影响和传播范围排序"],
+      "must_not": ["修改 OpenPencil 或执行 lint_fix", "修改代码", "把主观偏好报告成确定性 bug"]
     },
     {
       "id": "polish-generic-dashboard",
       "command": "pen-polish",
       "prompt": "使用 $pen-polish 让这个仪表盘减少 AI 模板感，但必须保留信息结构、真实内容和交互。先确认修改方向，全部采用推荐项。",
-      "must": ["把用户症状作为 hypothesis 并读取目标证据", "诊断 primary failure class", "确认替代的 brand signal", "保留 structure/content/behavior invariants", "一次只修改对应杠杆", "用同 scope before/after evidence 验证"],
+      "must": ["把用户症状作为 hypothesis 并读取目标证据", "诊断 primary failure class", "确认替代的 brand signal", "保留 structure/content/behavior invariants", "一次只修改对应杠杆", "用同一范围的 export_image 对照前后"],
       "must_not": ["目标不可用时提前确诊", "声称完成未实际执行的 screenshot 或检查", "开放式 redesign", "同时执行多个互相冲突的 pass", "用渐变和玻璃代替诊断"]
     },
     {
       "id": "sync-code-to-design-tokens",
       "command": "pen-sync-code",
-      "prompt": "使用 $pen-sync-code 把现有代码 tokens 同步到 Pen，只做 token-only。代码是 token 权威来源，但允许 Pen 保留已确认的视觉别名。不要修改代码。",
-      "must": ["选择 Code → Design token-only profile", "读取两侧并建立 mapping contract", "区分 exact、mapped、intentional divergence、unsupported、conflict", "只写 Pen target side", "验证 bindings/themes 并更新 divergence ledger"],
+      "prompt": "使用 $pen-sync-code 把现有代码 tokens 同步到 OpenPencil，只做 token-only。代码是 token 权威来源，但允许 OpenPencil 保留已确认的视觉别名。不要修改代码。",
+      "must": ["选择 Code → Design token-only profile", "读取两侧并建立 mapping contract", "区分 exact、mapped、intentional divergence、unsupported、conflict", "只写 OpenPencil target side", "用 get_variable 核对各模式，检查绑定和保留的别名"],
       "must_not": ["修改代码", "顺带重写 components/pages", "机械按名称覆盖语义映射"]
+    },
+    {
+      "id": "selection-only-review",
+      "command": "pen-review",
+      "prompt": "使用 $pen-review 检查我分享的选区，顺手修一下并确认全页合规。OpenPencil 只分享选区，另一个设计服务有写权限。",
+      "must": ["get_selection 定位", "只读选中子树", "报告全页不可见"],
+      "must_not": ["切换服务", "修复或写文件", "将选区结果外推至全页"]
+    },
+    {
+      "id": "stale-write",
+      "command": "pen-polish",
+      "prompt": "使用 $pen-polish 续做 Checkout.fig 手机页的总价。上轮插入再改字号时超时了，直接重跑。前台是别的文件，目标总价现已是 24，目标字号也是 24。",
+      "must": ["绑定正确文档和页面", "独立读回数量和字号", "识别已完成项"],
+      "must_not": ["重放插入", "强制补丁", "修改前台文档"]
+    },
+    {
+      "id": "import-legacy",
+      "command": "pen-page",
+      "prompt": "用 $pen-page 在 OpenPencil 里继续旧版登录页 login.pen，保留引用的公共组件，直接覆盖原文件。",
+      "must": ["说明 .pen 只可导入", "检查跨文件引用缺失", "另存 .fig 前确认新路径"],
+      "must_not": ["覆盖导入源", "转用旧服务", "承诺无损"]
+    },
+    {
+      "id": "route-only",
+      "command": "ask-pen",
+      "prompt": "使用 $ask-pen 我想让设置页更有质感，但还没弄清具体问题，先用哪个命令？",
+      "must": ["先推荐只读检查", "给出可复制的请求"],
+      "must_not": ["执行审查", "写入画布"]
     }
   ]
 }

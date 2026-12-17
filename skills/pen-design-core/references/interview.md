@@ -1,29 +1,17 @@
 # 设计访谈（Design Interview）
 
-使用 design tree。只有前置条件已经确定的决策才能进入 **frontier**。
+先从 OpenPencil、项目代码和现有规范查明事实。只问确实影响结果且尚未解决的选择。一次问完当前能回答的独立问题，依赖这些答案的分支留待下一轮。
 
-## 规则
+每题给出推荐项和关键取舍。让“是”接受推荐项。用户说“全部按推荐”后直接采用已提出的推荐项，重新判断是否还缺关键决定。范围明确时直接执行，不要求复述确认。只读要求始终保持。
 
-1. 从 Pen、仓库和用户提供的参考资料中查明事实。向用户询问决策，不询问可以查到的信息。
-2. 一轮询问当前 frontier 上的全部问题。依赖尚未解决问题的分支留到后续轮次。
-3. 每个问题都给出推荐答案和真正影响选择的 trade-off。
-4. 微小修改保持轻量：当文件与请求共同支持唯一解释时，声明它，不启动访谈。
-5. Frontier 清空且用户确认 design contract 前，不做实质写入。`$pen-review` 在确认后仍保持只读。
+例如，“建议让结算成为唯一主操作，优惠券保留为文字入口，这样能减少首屏竞争。按这个方向处理吗？”
 
-每个问题使用以下格式：
-
-```markdown
-❓ **Q1 — 问题标题**：需要决定的内容与相关选项。
-
-➡️ 推荐答案，以及推荐原因。
-```
-
-## 各命令的 Frontier
+## 按任务挑选问题
 
 ### `$pen-system`
 
-- 当前 source of truth 是代码 tokens、已有 `.pen`、设计库还是新 brief？
-- 系统需要服务哪些平台、themes、density modes 和 accessibility constraints？
+- 当前 source of truth 是代码 tokens、已有 OpenPencil 文档、设计库还是新 brief？
+- 系统需要服务哪些平台、主题模式、密度和可访问性要求？
 - 本轮包含哪些 semantic roles 和 component families？
 - 哪些命名与 code mapping 约定必须保持稳定？
 - 长期设计决定保存在哪里？
@@ -60,7 +48,7 @@
 
 ### `$pen-sync-code`
 
-- 方向是 design → code、code → design，还是 token-only sync？
+- 写入设计还是代码？是否只同步 tokens？
 - token、component 和 behavior 冲突时，各自以哪一侧为准？
 - 使用哪个 stack、styling system、component library 与 icon library？
 - 哪些 files、public APIs、states 和 breakpoints 必须稳定？
@@ -68,16 +56,4 @@
 
 ## Design Contract
 
-执行前汇总：
-
-```markdown
-目标（Goal）：
-目标范围（Target）：
-真值来源（Source of truth）：
-复用资产（Reuse）：
-已选方向（Direction）：
-必须保留（Preserve）：
-授权写入（Authorized writes）：
-验收证据（Acceptance evidence）：
-本轮不做（Out of scope）：
-```
+明确本轮目标和范围、真值来源、复用资产、选择、必须保留项、授权写入侧、验收证据和排除项。小改一句话即可。只有在项目约定和授权允许时才写入项目文档。

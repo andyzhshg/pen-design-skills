@@ -1,14 +1,12 @@
 ---
 name: pen-system
-description: "新建或演进项目的 Pen 设计标准（Define or evolve a Pen design system）。"
+description: "建立或演进 OpenPencil 设计标准、变量集合和主题模式（Design system）。"
 ---
 
-# Pen System：设计标准
+# OpenPencil 设计标准
 
-使用 `$pen-system` frontier 运行 `$pen-design-core`。
+按 [共享流程](../pen-design-core/SKILL.md) 执行 `$pen-system`。只连接 OpenPencil MCP。
 
-负责共享 foundations：semantic variables、themes、组件政策、命名、code mappings 和长期设计决定。优先服从已有代码或设计 source of truth；创建资产前先解决冲突。
+先对照既有集合、模式、代码 tokens 和品牌标准，分清基础值与语义别名。确认平台、类型、默认模式、主题组合、命名及消费者。按共享核心里的变量流程处理冲突。
 
-只实现本轮确认的系统范围，不扩张为完整产品页面。组件实现成为主要工作时，转交 `$pen-component`。
-
-完成条件：已确认的 foundations 存在，消费者能够引用它们；长期决定已保存到项目选定的设计文档位置；结构检查在确认范围内没有未解决冲突。
+只变更获准的基础资产。全局变量会影响多个页面，先检查消费者。核对每个目标模式的值和代表性绑定，说明缺少的模式或不能表达的别名。已有项目文档获准更新时记录长期约定，保持示例页和组件实现边界。
